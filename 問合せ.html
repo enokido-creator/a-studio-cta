@@ -1,0 +1,113 @@
+<section id="cta-smart" aria-live="polite" style="max-width:720px;margin:0 auto;padding:20px;background:#fff;border:1px solid #e9e2da;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.06);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic UI',sans-serif;">
+  <h2 style="margin:0 0 6px;font-size:22px;">お問い合わせのご案内</h2>
+  <p id="cta-status" style="margin:0 0 8px;color:#555;">営業時間内はお電話がスムーズです。営業時間外はLINEで承ります。</p>
+  <span id="cta-badge" style="display:inline-block;padding:6px 10px;border-radius:9999px;background:#fff4d6;border:1px solid #e9e2da;font-size:12px;margin:4px 0;">判定中…</span>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+    <!-- 営業時間内：電話 -->
+    <a id="ctaTel" href="tel:03-5457-1025" style="display:none;align-items:center;gap:.5rem;text-decoration:none;border-radius:9999px;padding:12px 16px;font-weight:700;color:#fff;background:#EBA6A9;box-shadow:0 2px 0 rgba(0,0,0,.08) inset,0 8px 16px rgba(0,0,0,.06);">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.6 3 4 5.4 7 7l2.3-2.3a1 1 0 0 1 1-.25c1.1.36 2.3.55 3.5.55a1 1 0 0 1 1 1V20a2 2 0 0 1-2 2C9.6 22 2 14.4 2 5a2 2 0 0 1 2-2h3.2a1 1 0 0 1 1 1c0 1.2.19 2.4.55 3.5a1 1 0 0 1-.25 1L6.6 10.8z" fill="#fff"/></svg>
+      お電話で予約（03-5457-1025）
+    </a>
+    <!-- 時間外：LINE -->
+    <a id="ctaLine" href="https://line.me/R/ti/p/%40jnc1280x" target="_blank" rel="noopener" style="display:none;align-items:center;gap:.5rem;text-decoration:none;border-radius:9999px;padding:12px 16px;font-weight:700;color:#fff;background:#06C755;box-shadow:0 2px 0 rgba(0,0,0,.08) inset,0 8px 16px rgba(0,0,0,.06);">
+      <svg width="20" height="20" viewBox="0 0 36 36" fill="none"><path d="M18 4C9.7 4 3 9.8 3 16.8c0 4.1 2.3 7.7 5.9 10l-1.2 4.4c-.2.8.6 1.4 1.3 1l5-2.8c1.3.3 2.6.5 4 .5 8.3 0 15-5.8 15-12.8S26.3 4 18 4Z" fill="#fff"/></svg>
+      LINEで問い合わせ
+    </a>
+  </div>
+
+  <p id="cta-next" style="font-size:12px;color:#777;margin-top:10px;"></p>
+
+  <noscript>
+    <div style="margin-top:10px">
+      <a href="tel:03-5457-1025" style="margin-right:8px;text-decoration:none;border-radius:9999px;padding:10px 14px;background:#EBA6A9;color:#fff;font-weight:700">お電話で予約</a>
+      <a href="https://line.me/R/ti/p/%40jnc1280x" target="_blank" rel="noopener" style="text-decoration:none;border-radius:9999px;padding:10px 14px;background:#06C755;color:#fff;font-weight:700">LINEで問い合わせ</a>
+    </div>
+  </noscript>
+</section>
+
+<script>
+  // JSTの営業時間・定休日（10〜12月は水曜も営業）
+  const SETTINGS = {
+    tz: 'Asia/Tokyo',
+    open: { h: 9, m: 30 },
+    close: { h: 18, m: 30 },
+    weeklyClosedDefault: [3], // 通常は水曜定休
+    weeklyClosedPeak: [],     // 10-12月は定休日なし
+    specialClosed: [
+      // 例: '2025-11-03'
+    ]
+  };
+
+  function nowParts(d = new Date()) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: SETTINGS.tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    });
+    const p = Object.fromEntries(fmt.formatToParts(d).map(x => [x.type, x.value]));
+    const wd = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 }[p.weekday];
+    return { y:+p.year, m:+p.month, d:+p.day, wd, hh:+p.hour, mm:+p.minute, iso:`${p.year}-${p.month}-${p.day}` };
+  }
+  const mins = (h,m)=>h*60+m;
+  const isSpecial = iso => SETTINGS.specialClosed.includes(iso);
+
+  function weeklyClosedForMonth(m){
+    // 10,11,12月は「定休日なし」、それ以外は水曜定休
+    return (m===10 || m===11 || m===12) ? SETTINGS.weeklyClosedPeak : SETTINGS.weeklyClosedDefault;
+  }
+
+  function isOpen(parts) {
+    if (weeklyClosedForMonth(parts.m).includes(parts.wd)) return false;
+    if (isSpecial(parts.iso)) return false;
+    const t = mins(parts.hh, parts.mm);
+    return t >= mins(SETTINGS.open.h, SETTINGS.open.m) && t < mins(SETTINGS.close.h, SETTINGS.close.m);
+  }
+
+  function nextOpenInfo(parts) {
+    const base = new Date();
+    for (let i=0;i<8;i++){
+      const d = new Date(base); d.setDate(d.getDate()+i);
+      const p = nowParts(d);
+      if (!weeklyClosedForMonth(p.m).includes(p.wd) && !isSpecial(p.iso)) {
+        const oh = String(SETTINGS.open.h).padStart(2,'0');
+        const om = String(SETTINGS.open.m).padStart(2,'0');
+        if (i===0) {
+          if (mins(parts.hh,parts.mm) < mins(SETTINGS.open.h, SETTINGS.open.m)) return `本日 ${oh}:${om} から受付（日本時間）`;
+        } else {
+          return `${p.m}月${p.d}日 ${oh}:${om} から受付（日本時間）`;
+        }
+      }
+    }
+    return '';
+  }
+
+  function render(force){ 
+    const tel = document.getElementById('ctaTel');
+    const line = document.getElementById('ctaLine');
+    const badge = document.getElementById('cta-badge');
+    const status = document.getElementById('cta-status');
+    const nextP = document.getElementById('cta-next');
+    const parts = nowParts();
+
+    const open = (force==='open') ? true : (force==='closed') ? false : isOpen(parts);
+
+    if (open) {
+      tel.style.display = 'inline-flex';
+      line.style.display = 'none';
+      badge.textContent = '営業時間内：お電話がスムーズです';
+      status.textContent = '現在は営業時間内のため、お電話でのご予約・ご相談がスムーズです。';
+      nextP.textContent = '';
+    } else {
+      tel.style.display = 'none';
+      line.style.display = 'inline-flex';
+      badge.textContent = '時間外：LINEで承ります';
+      status.textContent = '現在は時間外のため、LINEでお問い合わせください。確認次第ご返信いたします。';
+      nextP.textContent = nextOpenInfo(parts);
+    }
+  }
+
+  // URLでプレビュー切替（?force=open / closed）
+  const q = new URLSearchParams(location.search).get('force');
+  render(q);
+  setInterval(()=>render(q), 5*60*1000);
+</script>
