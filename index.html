@@ -109,7 +109,7 @@
     } else {
       tel.style.display = 'none';
       line.style.display = 'inline-flex';
-      badge.textContent = '時間外：LINEで承ります';
+      badge.textContent = '営業時間外：LINEで承ります';
       status.textContent = '現在は時間外のため、LINEでお問い合わせください。確認次第ご返信いたします。';
       nextP.textContent = nextOpenInfo(parts);
     }
@@ -120,3 +120,4 @@
   render(q);
   setInterval(()=>render(q), 5*60*1000);
 </script>
+
